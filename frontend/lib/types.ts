@@ -1,0 +1,63 @@
+export type User = { id: string; full_name: string; email: string };
+export type Workspace = { id: string; name: string; role: 'OWNER' | 'MEMBER' };
+export type Service = { name: string; description?: string; keywords: string[] };
+export type Project = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  industry: string;
+  description: string;
+  location: string;
+  target_audience: string;
+  status: string;
+  services: Service[];
+  sources_count: number;
+};
+export type Source = {
+  id: string;
+  project_id: string;
+  name: string;
+  platform: string;
+  url: string;
+  external_id: string;
+  status: string;
+  posts_count: number;
+  comments_count: number;
+  last_synced_at: string | null;
+  mode: string;
+};
+export type Analysis = {
+  intent: string;
+  intent_confidence: number;
+  reason: string;
+  product: string | null;
+  location: string | null;
+  budget_text: string | null;
+  urgency: string;
+  model_name: string;
+  is_lead: boolean;
+};
+export type Lead = {
+  id: string;
+  project_id: string;
+  assigned_to: string | null;
+  status: string;
+  temperature: string;
+  lead_score: number;
+  notes: string;
+  created_at: string;
+  crm_external_id: string | null;
+  crm_provider: string | null;
+  comment: {
+    author_name: string;
+    author_username: string;
+    author_profile_url: string;
+    text: string;
+    published_at: string;
+  };
+  analysis: Analysis;
+  source: { name: string; platform: string; url: string };
+  post: { title: string; url: string };
+  project_name: string;
+};
+export type Page<T> = { items: T[]; total: number; page: number; page_size: number };

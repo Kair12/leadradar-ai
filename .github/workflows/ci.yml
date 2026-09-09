@@ -1,0 +1,25 @@
+name: LeadRadar checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r backend/requirements.txt -c backend/requirements.lock
+      - run: python -m pytest -q
+        working-directory: backend
+      - run: npm install -g pnpm@11.19.0
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: frontend
+      - run: docker compose up --build -d --wait --wait-timeout 240
+      - run: python scripts/smoke.py --require-ready
+      - if: failure()
+        run: docker compose logs --tail=80 backend worker
+      - if: always()
+        run: docker compose down -v
