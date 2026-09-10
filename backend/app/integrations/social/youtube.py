@@ -1,5 +1,6 @@
 import asyncio
 import re
+from urllib.parse import urlencode
 import httpx
 from .base import SocialConnector, SocialPost, SocialComment
 
@@ -69,10 +70,11 @@ class YouTubeConnector(SocialConnector):
                 )
         return posts
 
-    def normalize(self, item):
+    def normalize(self, item, video_id):
         s = item["snippet"]
         return SocialComment(
             external_id=item["id"],
+            url="https://www.youtube.com/watch?" + urlencode({"v": video_id, "lc": item["id"]}),
             text=s.get("textOriginal", s.get("textDisplay", "")),
             author_name=s.get("authorDisplayName", ""),
             author_username=s.get("authorChannelId", {}).get("value", ""),
@@ -90,7 +92,7 @@ class YouTubeConnector(SocialConnector):
             textFormat="plainText",
         ):
             top = thread["snippet"]["topLevelComment"]
-            comments.append(self.normalize(top))
+            comments.append(self.normalize(top, post.external_id))
             if thread["snippet"].get("totalReplyCount", 0):
                 async for reply in self.pages(
                     "comments",
@@ -99,5 +101,5 @@ class YouTubeConnector(SocialConnector):
                     maxResults=100,
                     textFormat="plainText",
                 ):
-                    comments.append(self.normalize(reply))
+                    comments.append(self.normalize(reply, post.external_id))
         return comments

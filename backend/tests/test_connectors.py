@@ -71,6 +71,8 @@ def test_youtube_pagination_and_replies():
     assert [c.external_id for c in result] == ["top-1", "reply-1", "top-2"]
     assert len(calls) == 3
     assert result[0].author_profile_url.startswith("https://")
+    assert result[0].url == "https://www.youtube.com/watch?v=video-id&lc=top-1"
+    assert result[1].url == "https://www.youtube.com/watch?v=video-id&lc=reply-1"
 
 
 def test_llm_structured_contract(monkeypatch):

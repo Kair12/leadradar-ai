@@ -1,6 +1,6 @@
 from uuid import UUID
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator
+from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator, model_validator
 
 
 class Input(BaseModel):
@@ -42,7 +42,9 @@ class ProjectPatch(Input):
 
 
 class SourceInput(Input):
-    platform: Literal["YOUTUBE", "CUSTOM"] = "CUSTOM"
+    platform: Literal[
+        "YOUTUBE", "CUSTOM", "TELEGRAM_CHANNEL", "TELEGRAM_GROUP", "INSTAGRAM", "TIKTOK"
+    ] = "CUSTOM"
     external_id: str = Field(min_length=1, max_length=500)
     name: str = Field(min_length=1, max_length=200)
     url: str = Field(default="", max_length=2000)
@@ -53,6 +55,46 @@ class SourceInput(Input):
         if value and not value.startswith(("https://", "http://")):
             raise ValueError("URL должен начинаться с https://")
         return value
+
+    @model_validator(mode="after")
+    def normalize_account(self):
+        from urllib.parse import urlsplit
+        import re
+
+        domains = {
+            "TELEGRAM_CHANNEL": "t.me",
+            "TELEGRAM_GROUP": "t.me",
+            "INSTAGRAM": "instagram.com",
+            "TIKTOK": "tiktok.com",
+        }
+        domain = domains.get(self.platform)
+        if not domain:
+            return self
+        raw = self.external_id
+        if "://" in raw:
+            parsed = urlsplit(raw)
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname not in (domain, "www." + domain)
+                or parsed.username
+                or parsed.password
+                or parsed.port
+            ):
+                raise ValueError("Укажите HTTPS-ссылку на выбранную платформу")
+            raw = parsed.path.strip("/")
+        raw = raw.removeprefix("@")
+        pattern = (
+            r"[A-Za-z][A-Za-z0-9_]{3,31}"
+            if domain == "t.me"
+            else r"[A-Za-z0-9_][A-Za-z0-9_.]{0,29}"
+        )
+        if not re.fullmatch(pattern, raw):
+            raise ValueError("Укажите публичный username или ссылку на канал, группу или аккаунт")
+        self.external_id = raw.lower()
+        self.url = (
+            "https://" + domain + "/" + ("@" if domain == "tiktok.com" else "") + self.external_id
+        )
+        return self
 
 
 class SourcePatch(Input):

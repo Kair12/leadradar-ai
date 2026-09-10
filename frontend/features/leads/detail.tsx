@@ -64,7 +64,11 @@ export function LeadDetail({ id }: { id: string }) {
         }
         action={
           <div className="actions">
-            <External href={l.post.url}>Открыть источник</External>
+            {l.comment.url ? (
+              <External href={l.comment.url}>Открыть комментарий / сообщение</External>
+            ) : (
+              <span className="muted">Ссылка на оригинал отсутствует · демо или старые данные</span>
+            )}
             <button
               className="btn primary"
               disabled={job.busy || !!l.crm_external_id}
@@ -87,6 +91,9 @@ export function LeadDetail({ id }: { id: string }) {
               <span className="muted">{label(l.source.platform)}</span>
             </div>
             <blockquote>{l.comment.text}</blockquote>
+            {l.comment.url && (
+              <External href={l.comment.url}>Перейти к исходному комментарию / сообщению</External>
+            )}
             <div className="comment-context">
               <div className="avatar">{l.comment.author_name.slice(0, 2)}</div>
               <div>

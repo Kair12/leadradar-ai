@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { ArrowUpRight, Youtube } from 'lucide-react';
-import { Badge, Score } from '@/components/ui';
+import { Badge, Score, External } from '@/components/ui';
 import type { Lead } from '@/lib/types';
 import { label, date } from '@/lib/labels';
 export function LeadTable({ leads, compact = false }: { leads: Lead[]; compact?: boolean }) {
@@ -70,6 +70,7 @@ export function LeadTable({ leads, compact = false }: { leads: Lead[]; compact?:
               </td>
               {!compact && <td className="muted nowrap">{date(lead.created_at)}</td>}
               <td>
+                {lead.comment.url && <External href={lead.comment.url}>Оригинал</External>}
                 <Link
                   className="icon-btn"
                   aria-label={'Открыть ' + lead.comment.author_name}

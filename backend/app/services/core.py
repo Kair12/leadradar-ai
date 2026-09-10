@@ -148,7 +148,13 @@ class CoreService:
             "comments_count": self.db.scalar(
                 select(func.count()).select_from(Comment).where(Comment.post_id.in_(posts))
             ),
-            "mode": "live" if s.platform == "YOUTUBE" and settings.youtube_api_key else "mock",
+            "mode": (
+                "connection_required"
+                if s.platform not in ("CUSTOM", "YOUTUBE")
+                else "live"
+                if s.platform == "YOUTUBE" and settings.youtube_api_key
+                else "mock"
+            ),
         }
 
     def list_sources(self, project_id=None, workspace_id=None):

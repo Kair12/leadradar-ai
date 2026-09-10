@@ -1,3 +1,4 @@
+from app.integrations.social.links import comment_link
 from sqlalchemy import select
 from app.models import Lead, Project, Integration, Comment, CommentAnalysis, Post, Source, now
 from app.repositories.base import Repository
@@ -31,6 +32,7 @@ class CRMService:
             "platform": s.platform,
             "comment": c.text,
             "post_url": p.url,
+            "comment_url": comment_link(c, p, s),
             "intent": a.intent,
             "lead_score": lead.lead_score,
             "temperature": lead.temperature,

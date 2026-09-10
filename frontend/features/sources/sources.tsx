@@ -55,7 +55,14 @@ function SourceCard({
         <Badge value={s.status} />
       </div>
       <div className="source-platform">
-        {label(s.platform)} <span>{s.mode === 'mock' ? 'Демо-данные' : 'API подключён'}</span>
+        {label(s.platform)}{' '}
+        <span>
+          {s.mode === 'connection_required'
+            ? 'Требуется подключение'
+            : s.mode === 'mock'
+              ? 'Демо-данные'
+              : 'API подключён'}
+        </span>
       </div>
       <h2>{s.name}</h2>
       <p className="muted source-id">{s.external_id}</p>
@@ -77,7 +84,7 @@ function SourceCard({
           <>
             <button
               className="btn primary"
-              disabled={job.busy || s.status === 'PAUSED'}
+              disabled={job.busy || s.status === 'PAUSED' || s.mode === 'connection_required'}
               onClick={() => job.start('/sources/' + s.id + '/sync')}
             >
               <RefreshCw size={15} className={job.busy ? 'spin' : ''} />
@@ -236,17 +243,35 @@ export function Sources() {
                 >
                   <option value="CUSTOM">Демонстрационный источник</option>
                   <option value="YOUTUBE">YouTube</option>
+                  <option value="TELEGRAM_CHANNEL">Telegram — канал</option>
+                  <option value="TELEGRAM_GROUP">Telegram — группа</option>
+                  <option value="INSTAGRAM">Instagram — аккаунт</option>
+                  <option value="TIKTOK">TikTok — аккаунт</option>
                 </select>
               </label>
               <label>
-                Внешний ID
+                {['CUSTOM', 'YOUTUBE'].includes(platform) ? 'Внешний ID' : 'Ссылка или @username'}
                 <input
                   required
                   value={externalId}
                   onChange={(e) => setExternalId(e.target.value)}
-                  placeholder="ID видео или канала UC…"
+                  placeholder={
+                    platform.startsWith('TELEGRAM')
+                      ? 'https://t.me/channel или @channel'
+                      : platform === 'INSTAGRAM'
+                        ? 'https://instagram.com/account'
+                        : platform === 'TIKTOK'
+                          ? 'https://www.tiktok.com/@account'
+                          : 'ID видео или канала UC…'
+                  }
                 />
               </label>
+              {!['CUSTOM', 'YOUTUBE'].includes(platform) && (
+                <p className="info-box">
+                  Можно сохранить публичный канал, группу или аккаунт. Сбор сообщений и комментариев
+                  станет доступен после подключения интеграции платформы.
+                </p>
+              )}
               <button className="btn primary" disabled={saving}>
                 {saving ? 'Сохранение…' : 'Добавить источник'}
               </button>

@@ -52,6 +52,7 @@ export type Lead = {
     author_name: string;
     author_username: string;
     author_profile_url: string;
+    url: string;
     text: string;
     published_at: string;
   };

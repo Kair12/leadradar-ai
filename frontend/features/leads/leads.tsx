@@ -178,6 +178,10 @@ export function Leads() {
                 <option value="">Все</option>
                 <option value="CUSTOM">Демо</option>
                 <option value="YOUTUBE">YouTube</option>
+                <option value="TELEGRAM_CHANNEL">Telegram — канал</option>
+                <option value="TELEGRAM_GROUP">Telegram — группа</option>
+                <option value="INSTAGRAM">Instagram — аккаунт</option>
+                <option value="TIKTOK">TikTok — аккаунт</option>
               </select>
             </label>
             <label>

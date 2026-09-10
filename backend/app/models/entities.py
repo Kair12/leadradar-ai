@@ -132,6 +132,7 @@ class Comment(Record, Base):
     author_username: Mapped[str] = mapped_column(String(200), default="")
     author_name: Mapped[str] = mapped_column(String(200), default="")
     author_profile_url: Mapped[str] = mapped_column(Text, default="")
+    url: Mapped[str] = mapped_column(Text, default="", server_default="")
     text: Mapped[str] = mapped_column(Text)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     meta: Mapped[dict] = mapped_column("metadata", Json, default=dict)

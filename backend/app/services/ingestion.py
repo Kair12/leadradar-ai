@@ -21,6 +21,8 @@ class IngestionService:
     async def sync_post_comments(self, post, connector):
         ids = []
         for item in await connector.fetch_comments(post):
+            if not item.meta.get("demo") and not item.url.startswith("https://"):
+                raise ValueError("Connector must provide the original comment/message HTTPS permalink")
             values = item.model_dump()
             values["text"] = values["text"].strip()[:20000]
             if not values["text"]:
@@ -30,6 +32,8 @@ class IngestionService:
                 [Comment.post_id == post.id, Comment.external_id == item.external_id],
                 {"post_id": post.id, **values},
             )
+            if item.url:
+                comment.url = item.url
             if comment.processing_status in ("NEW", "FAILED", "QUEUED"):
                 comment.processing_status = "QUEUED"
                 ids.append(comment.id)

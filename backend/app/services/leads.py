@@ -1,3 +1,4 @@
+from app.integrations.social.links import comment_link
 from sqlalchemy import select, func, or_
 from app.models import Lead, Comment, CommentAnalysis, Post, Source, Project, WorkspaceMember
 from app.services.core import CoreService, serialize
@@ -20,7 +21,7 @@ class LeadService(CoreService):
         project = self.repo.get(Project, lead.project_id)
         return {
             **serialize(lead),
-            "comment": serialize(c),
+            "comment": {**serialize(c), "url": comment_link(c, post, source)},
             "post": serialize(post),
             "source": serialize(source),
             "analysis": serialize(a, exclude={"raw_ai_response"}) if a else None,

@@ -40,6 +40,12 @@ class JobService(CoreService):
 
     def sync(self, id):
         source = self.source(id, True)
+        if source.platform not in ("CUSTOM", "YOUTUBE"):
+            raise AppError(
+                "CONNECTOR_REQUIRED",
+                "Источник сохранён. Для сбора данных требуется подключить интеграцию этой платформы.",
+                409,
+            )
         project = self.project(source.project_id, True)
         if source.status == "PAUSED" or project.status != "ACTIVE":
             raise AppError("PAUSED", "Возобновите проект и источник перед синхронизацией", 409)

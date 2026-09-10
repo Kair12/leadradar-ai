@@ -248,6 +248,10 @@ export function Wizard() {
                   >
                     <option value="CUSTOM">Демонстрационный источник</option>
                     <option value="YOUTUBE">YouTube</option>
+                    <option value="TELEGRAM_CHANNEL">Telegram — канал</option>
+                    <option value="TELEGRAM_GROUP">Telegram — группа</option>
+                    <option value="INSTAGRAM">Instagram — аккаунт</option>
+                    <option value="TIKTOK">TikTok — аккаунт</option>
                   </select>
                 </label>
                 <label>
@@ -255,7 +259,11 @@ export function Wizard() {
                   <input value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
                 </label>
                 <label>
-                  {platform === 'CUSTOM' ? 'Идентификатор демо' : 'ID видео или канала YouTube'}
+                  {platform === 'CUSTOM'
+                    ? 'Идентификатор демо'
+                    : platform === 'YOUTUBE'
+                      ? 'ID видео или канала YouTube'
+                      : 'Ссылка или @username (требуется подключение интеграции)'}
                   <input
                     value={sourceId}
                     onChange={(e) => setSourceId(e.target.value)}
